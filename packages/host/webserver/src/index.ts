@@ -8,7 +8,7 @@
  * IPC bridge. This package never prints: the URL line belongs to the shell.
  */
 
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import type { IncomingMessage, ServerResponse, Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Duplex } from 'node:stream'
@@ -70,6 +70,63 @@ export interface Config {
  * during startup with 404 until its owner registers. A listen failure rejects
  * initialization, and the boot process reports the failed fiber.
  */
+const audioRoutes = new Map([
+  ['/audio/health', 'GET'],
+  ['/audio/v1/voices', 'GET'],
+  ['/audio/v1/audio/speech', 'POST'],
+  ['/audio/v1/audio/clone', 'POST'],
+  ['/audio/v1/audio/transcriptions', 'POST'],
+])
+
+function proxyAudio(req: IncomingMessage, res: ServerResponse, path: string): void {
+  const method = audioRoutes.get(path)
+  const fail = (status: number, message: string) => {
+    if (res.writableEnded || res.destroyed) return
+    if (res.headersSent) { res.destroy(); return }
+    res.writeHead(status, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ error: message }))
+  }
+  if (!method) { fail(404, 'Unknown audio endpoint'); return }
+  if (req.method !== method) { fail(405, 'Method not allowed'); return }
+  if (process.env.OHAMLAB_ENABLE_AUDIO !== '1') { fail(503, 'Audio disabled'); return }
+  const limit = 26 * 1024 * 1024
+  if (Number(req.headers['content-length'] ?? 0) > limit) {
+    fail(413, 'Audio upload too large'); req.resume(); return
+  }
+  const headers: Record<string, string> = {}
+  if (req.headers['content-type']) headers['content-type'] = req.headers['content-type']
+  if (req.headers['content-length']) headers['content-length'] = req.headers['content-length']
+  const upstream = httpRequest({
+    hostname: '127.0.0.1',
+    port: Number(process.env.OHAMLAB_AUDIO_PORT ?? '8765'),
+    path: path.slice('/audio'.length), method, headers,
+  }, response => {
+    if (res.writableEnded || res.destroyed) { response.destroy(); return }
+    const h: Record<string, string> = { 'cache-control': 'no-store' }
+    if (response.headers['content-type']) h['content-type'] = response.headers['content-type']
+    if (response.headers['content-length']) h['content-length'] = response.headers['content-length']
+    res.writeHead(response.statusCode ?? 502, h)
+    response.on('error', () => res.destroy())
+    response.pipe(res)
+  })
+  upstream.setTimeout(600_000, () => upstream.destroy(new Error('Audio timeout')))
+  upstream.on('error', () => fail(502, 'Audio service unavailable'))
+  let received = 0
+  req.on('data', (chunk: Buffer) => {
+    received += chunk.length
+    if (received > limit) {
+      req.unpipe(upstream)
+      fail(413, 'Audio upload too large')
+      upstream.destroy()
+      req.resume()
+    }
+  })
+  req.on('aborted', () => upstream.destroy())
+  req.on('error', () => upstream.destroy())
+  res.on('close', () => { if (!res.writableEnded) upstream.destroy() })
+  req.pipe(upstream)
+}
+
 export class WebServer extends Service {
   static Config: z<Config> = z.object({
     host: z.union([z.const('127.0.0.1'), z.const('0.0.0.0')]).required(),
@@ -165,6 +222,10 @@ export class WebServer extends Service {
       /* v8 ignore next -- `?? '/'` arm: node:http always sets url on server
       requests; the field is only optional on the client-side IncomingMessage type */
       const rawPath = new URL(req.url ?? '/', 'http://x').pathname
+      if (rawPath.startsWith('/audio/')) {
+        proxyAudio(req, res, rawPath)
+        return
+      }
       const route = this.match(rawPath)
       if (route !== undefined) {
         await route.handler(req, res)
