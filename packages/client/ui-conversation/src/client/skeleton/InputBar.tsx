@@ -177,6 +177,27 @@ export function InputBar({
   // existing picker trigger. Message controls stay locked until a Session
   // exists; the trigger itself is read-only rather than disabled so pointer
   // and keyboard users can reach the recovery action.
+  // OhamLab voice bridge: use the same submission path as the composer.
+  const voiceSession = useSession(s => s)
+  useLayoutEffect(() => {
+    const bridge = {
+      sessionId, running, disabled: disabled || machineBusy,
+      draft, hasAttachments: attachments.length > 0,
+      pending: voiceSession?.pending.length ?? 0,
+      error: promptError ?? voiceSession?.lastAgentError,
+      turns: Array.from(voiceSession?.turnEnds.keys() ?? []),
+      messages: (voiceSession?.nodes ?? []).flatMap(node => node.kind === 'assistant'
+        ? [{ seq: node.seq, turn: node.turn, text: node.blocks.flatMap(b => b.kind === 'text' ? [b.text] : []).join('') }] : []),
+      insert: (text: string, send: boolean) => {
+        if (!inputActions || disabled || machineBusy || running || draft.trim() || attachments.length) throw new Error('Composer is busy or contains a draft')
+        inputActions.setDraft(text)
+        if (send) inputActions.submit()
+      },
+    }
+    const target = window as unknown as { ohamlabVoiceBridge?: typeof bridge }
+    target.ohamlabVoiceBridge = bridge
+    return () => { if (target.ohamlabVoiceBridge === bridge) delete target.ohamlabVoiceBridge }
+  })
   const workspaceTrigger = inert && !removed && onRequestWorkspace !== undefined
   const textareaDisabled = removed || (locked && !workspaceTrigger)
   const canSteerQueue = !locked && !machineBusy && !commandMenuOpen && empty && running && subagent === null
