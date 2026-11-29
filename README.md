@@ -5,7 +5,9 @@
 pip install ohamlab-harness==0.1.0b1
 ```
 
+## ui with Voice Box
 
+<img width="2875" height="1419" alt="image" src="https://github.com/user-attachments/assets/37b2820a-cb23-4015-ad44-c93bea201036" />
 
 ## UI With Ox Alpha
 <img width="1408" height="658" alt="image" src="https://github.com/user-attachments/assets/7460b85f-da82-4703-8005-ea2b609a80cc" />
