@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export OHAMLAB_DEBUG="${OHAMLAB_DEBUG:-0}"
+export OHAMLAB_ENABLE_AUDIO="${OHAMLAB_ENABLE_AUDIO:-1}"
 export OHAMLAB_REFRESH_AUDIO="${OHAMLAB_REFRESH_AUDIO:-0}"
+export OHAMLAB_AUDIO_DEBUG="${OHAMLAB_AUDIO_DEBUG:-0}"
+export OHAMLAB_AUDIO_DEVICE="${OHAMLAB_AUDIO_DEVICE:-cpu}"
 START_SECONDS=$SECONDS
 log_stage() { echo "[TIMING] +$((SECONDS - START_SECONDS))s $*"; }
 # ============================================================
@@ -42,9 +45,9 @@ echo "[OHAMLAB] Session telemetry disabled."
 # ============================================================
 SESSION_DIR="${DSH_HOME}/sessions"
 LOCAL_SESSION_DIR="${OHAMLAB_LOCAL_SESSION_DIR:-/tmp/ohamlab-dsh-sessions}"
-BACKUP_DIR="${OHAMLAB_PERSISTENT_DSH_HOME}/session-backup"
+BACKUP_DIR="/data/session-backup"
 BACKUP_FILE="${BACKUP_DIR}/sessions.tar.gz"
-BACKUP_INTERVAL=3600
+BACKUP_INTERVAL=60
 echo "=========================================================="
 echo "[OHAMLAB] Starting OhamLab Harness"
 echo "=========================================================="
@@ -115,7 +118,10 @@ backup_sessions() {
     if tar -czf "${TEMP_BACKUP}" \
         -C "$(dirname "${LOCAL_SESSION_DIR}")" \
         "$(basename "${LOCAL_SESSION_DIR}")"; then
-        mv -f "${TEMP_BACKUP}" "${BACKUP_FILE}"
+        if ! mv -f "${TEMP_BACKUP}" "${BACKUP_FILE}"; then
+            echo "[OHAMLAB] ERROR: Could not write session backup to bucket."
+            return 1
+        fi
         echo "[OHAMLAB] Session backup successful."
         echo "[OHAMLAB] Backup: ${BACKUP_FILE}"
     else
@@ -149,10 +155,10 @@ restore_sessions() {
     fi
 }
 # ============================================================
-# HOURLY BACKUP WORKER
+# PERIODIC BACKUP WORKER
 # ============================================================
-hourly_backup() {
-    echo "[OHAMLAB] Hourly session backup enabled."
+periodic_backup() {
+    echo "[OHAMLAB] Session backup enabled every ${BACKUP_INTERVAL} seconds."
     while true; do
         sleep "${BACKUP_INTERVAL}"
         backup_sessions || true
@@ -192,17 +198,17 @@ fi
 export OHAM_PYTHON
 echo "[OHAMLAB] PASS: Python found at ${OHAM_PYTHON}"
 "${OHAM_PYTHON}" --version
-
-
-
-
+ 
+ 
+ 
+ 
 # ============================================================
 # VOICE UI PLUGIN
 # ============================================================
 # harness-voice is installed directly from vendor/ohamlab/plugins.
 # Its committed client.js/index.js and Cordis patch are used as-is.
 # Do not run a build step or expect lib/client.js.
-
+ 
 # ============================================================
 # INSTALL AND START VOICESTUDIO
 # ============================================================
@@ -215,11 +221,15 @@ install_ohamlab_audio() {
     echo "=========================================================="
     echo "[OHAMLAB AUDIO] Installing OhamLab VoiceStudio"
     echo "=========================================================="
+    echo "[OHAMLAB AUDIO] Log: ${log}"
+    if [ "${OHAMLAB_AUDIO_DEBUG}" = 0 ]; then
+        exec >>"${log}" 2>&1
+    fi
     command -v git >/dev/null 2>&1 || {
         echo '[OHAMLAB AUDIO] WARNING: git unavailable; skipping VoiceStudio'
         return 1
     }
-    if [ "$OHAMLAB_REFRESH_AUDIO" = 0 ] && [ -x "$cli" ] && [ -f "${repo}/pyproject.toml" ] && [ -f "${venv}/.ohamlab-audio-ready" ]; then
+    if [ "$OHAMLAB_REFRESH_AUDIO" = 0 ] && [ -x "$cli" ] && [ -f "${repo}/pyproject.toml" ] && [ -f "${venv}/.ohamlab-audio-api-ready-${OHAMLAB_AUDIO_DEVICE}" ]; then
         echo "[OHAMLAB AUDIO] Existing installation verified."
     else
     if [ -d "${repo}/.git" ]; then
@@ -254,11 +264,15 @@ install_ohamlab_audio() {
     "${venv}/bin/python" -m pip install --upgrade pip || {
         echo '[OHAMLAB AUDIO] WARNING: pip upgrade failed'
     }
-    "${venv}/bin/python" -m pip install -e "${repo}[tts,asr,studio]" || {
+    if [ "${OHAMLAB_AUDIO_DEVICE}" = cpu ]; then
+        "${venv}/bin/python" -m pip install torch torchaudio \
+            --index-url https://download.pytorch.org/whl/cpu || return 1
+    fi
+    "${venv}/bin/python" -m pip install -e "${repo}[tts,asr,studio,api]" || {
         echo '[OHAMLAB AUDIO] WARNING: VoiceStudio dependencies failed'
         return 1
     }
-    touch "${venv}/.ohamlab-audio-ready"
+    touch "${venv}/.ohamlab-audio-api-ready-${OHAMLAB_AUDIO_DEVICE}"
     fi
     [ -x "${cli}" ] || {
         echo '[OHAMLAB AUDIO] WARNING: ohamlab-voice CLI missing'
@@ -268,26 +282,19 @@ install_ohamlab_audio() {
         echo "[OHAMLAB AUDIO] VoiceStudio already running."
         return 0
     fi
-    export GRADIO_SERVER_NAME="${OHAMLAB_AUDIO_HOST}"
-    export GRADIO_SERVER_PORT="${OHAMLAB_AUDIO_PORT}"
-    export GRADIO_ANALYTICS_ENABLED="False"
-    echo "[OHAMLAB AUDIO] Starting studio on ${OHAMLAB_AUDIO_HOST}:${OHAMLAB_AUDIO_PORT}"
+    echo "[OHAMLAB AUDIO] Starting API on ${OHAMLAB_AUDIO_HOST}:${OHAMLAB_AUDIO_PORT}"
     echo "[OHAMLAB AUDIO] Log: ${log}"
-    "${cli}" studio \
-        --model "${OHAMLAB_AUDIO_MODEL}" \
-        --device cpu \
-        >"${log}" 2>&1 &
-    AUDIO_PID=$!
-    trap 'kill -TERM "$AUDIO_PID" 2>/dev/null || true; wait "$AUDIO_PID" 2>/dev/null || true; exit 0' TERM INT
-    sleep 5
-    if kill -0 "${AUDIO_PID}" 2>/dev/null; then
-        echo "[OHAMLAB AUDIO] VoiceStudio process started (PID ${AUDIO_PID})"
-        wait "$AUDIO_PID"
-    else
-        echo '[OHAMLAB AUDIO] WARNING: VoiceStudio exited; check its log'
-        AUDIO_PID=""
-        return 1
-    fi
+    exec "${venv}/bin/python" -u -c '
+import os
+import uvicorn
+from ohamlab_voicestudio.api import create_app
+
+uvicorn.run(
+    create_app(model=os.environ["OHAMLAB_AUDIO_MODEL"], device=os.environ["OHAMLAB_AUDIO_DEVICE"]),
+    host=os.environ["OHAMLAB_AUDIO_HOST"],
+    port=int(os.environ["OHAMLAB_AUDIO_PORT"]),
+)
+' 2>&1
 }
 # ============================================================
 # VERIFY SEARCH AND AGENT LAB
@@ -390,7 +397,7 @@ llm-pi-ai:
         - id: poolside/laguna-s-2.1:free
         - id: poolside/laguna-xs-2.1:free
         - id: cohere/north-mini-code:free
-
+ 
         - id: tencent/hy3:free
         - id: nvidia/nemotron-3.5-lightning:free
         - id: liquid/lfm-2.5-2.6b:free
@@ -409,7 +416,7 @@ llm-pi-ai:
         - id: qwen3.6-plus
         - id: glm-5.2
         - id: glm-5.3
-
+ 
         - id: qwen3.6-flash
         - id: qwen3-vl-plus-2025-09-23
         - id: Mistral-7B-Instruct-v0.3
@@ -438,7 +445,7 @@ llm-pi-ai:
       timeoutMs: 120000
       models:
         - id: qwen3-vl-32b-thinking
-
+ 
         - id: qwen3.8-max
         - id: qwen3-max
         - id: glm-5.1
@@ -450,7 +457,7 @@ llm-pi-ai:
       apiKeyEnv: OPENROUTER_API_KEY
       timeoutMs: 120000
       models:
-
+ 
         - id: nvidia/nemotron-3-ultra-550b-a55b:free
         - id: qwen/qwen3-coder:free
     huggingface:
@@ -500,9 +507,9 @@ echo "[DSH] Default model: HF / Qwen3-9B"
 echo "[OHAMLAB] Checking Nginx..."
 nginx -t
 # ============================================================
-# START HOURLY BACKUP WORKER
+# START PERIODIC BACKUP WORKER
 # ============================================================
-hourly_backup &
+periodic_backup &
 BACKUP_PID=$!
 # ============================================================
 # GRACEFUL SHUTDOWN
@@ -566,7 +573,7 @@ echo "[OHAMLAB] Trusted host: ${DSH_TRUSTED_HOST}"
         --trusted-host "${DSH_TRUSTED_HOST}"
 ) &
 HARNESS_PID=$!
-
+ 
 echo "[OHAMLAB] Waiting for Harness backend..."
 HARNESS_READY=0
 for attempt in $(seq 1 90); do
