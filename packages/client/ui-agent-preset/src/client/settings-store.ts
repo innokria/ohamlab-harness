@@ -246,6 +246,16 @@ export class AgentPresetSettingsController {
   async select(id: string): Promise<void> {
     const before = this.store.getSnapshot()
     if (before.status === 'saving' || id === before.currentValue) return
+    // NEW: Check writability first
+  const isWritable = this.describeFace.getSnapshot().view?.writable ?? false
+  if (!isWritable) {
+    this.set({
+      status: 'ready',
+      currentValue: before.currentValue,
+      error: 'Settings not writable. Administrator must enable write access.'
+    })
+    return
+  }
     this.set({ status: 'saving', error: null, currentValue: id })
     const failure = await writeDefaultPreset(this.api, id)
     if (failure !== undefined) {
