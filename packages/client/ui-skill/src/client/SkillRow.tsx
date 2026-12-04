@@ -80,12 +80,12 @@ function skillRowModel(block: ToolCallViewProps['block']): SkillRowModel {
 /** State substitution for the collapsed leading slot. */
 function leadingFor(state: SkillRowState): ReactNode {
    // Always show skill-badge icon by default
-  return <IconSkillOutline16 size={14} />
-  // switch (state) {
-  //   case 'error': return <StateDot state="error" />
-  //   case 'stopped': return <StateDot state="warning" />
-  //   default: return <IconSkillOutline16 size={14} />
-  // }
+ 
+  switch (state) {
+    case 'error': return <StateDot state="error" />
+    case 'stopped': return <StateDot state="warning" />
+    default: return <IconSkillOutline16 size={24} />
+  }
 }
 
 /** Leading disclosure slot: state icon at rest, chevron on hover or while open. */
