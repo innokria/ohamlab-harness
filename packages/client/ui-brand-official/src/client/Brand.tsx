@@ -18,5 +18,5 @@ export function OfficialBrandMark({ size, className }: OfficialBrandMarkProps) {
  * @returns the official name wordmark.
  */
 export function OfficialBrandName() {
-  return <span>OhamLab</span>
+  return <span>OhamLab Harness</span>
 }
