@@ -26,7 +26,7 @@ pip install ohamlab-harness==0.1.0b1
 ## Mermaid
 ```
 flowchart LR
-    subgraph DSH["DSH (DeepSeek Harness)"]
+    subgraph DSH["DSH (Ohamlab Harness)"]
         HOST[Host Aggregate]
         CLIENT[Client Aggregate]
         WEB[Web App]
