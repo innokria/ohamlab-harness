@@ -1,0 +1,5 @@
+.llm-view-root { padding: 1rem; }
+.llm-view-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.llm-view-table th,
+.llm-view-table td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+.llm-view-table th { background-color: #f5f5f5; }
