@@ -5,20 +5,12 @@
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/innokria/ohamlab-harness.git",
-    "directory": "packages/client/ui-llm"
-  },
   "dependencies": {
     "react": "^18.0.0",
-    "@ohamlab/dsh-client-core": "^0.1.0",
-    "@ohamlab/dsh-client-ui-conversation": "^0.1.0",
-    "@ohamlab/dsh-client-ui-slots": "^0.1.0",
-    "@ohamlab/dsh-client-runtime": "^0.1.0"
+    "@ohamlab/dsh-client-core": "workspace:*",
+    "@ohamlab/dsh-client-ui-conversation": "workspace:*",
+    "@ohamlab/dsh-client-ui-slots": "workspace:*",
+    "@ohamlab/dsh-client-runtime": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.0.0"
