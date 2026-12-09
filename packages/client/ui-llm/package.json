@@ -25,7 +25,8 @@
   "dsh": {
     "client": {
       "inject": [
-        "@ohamlab/dsh-client-runtime"
+        "@ohamlab/dsh-client-runtime",
+        "@ohamlab/dsh-client-ui-conversation"
       ],
       "platform": "web"
     }
@@ -38,8 +39,7 @@
   "peerDependencies": {
     "@ohamlab/dsh-client-runtime": "workspace:^",
     "@ohamlab/dsh-client-ui-conversation": "workspace:^",
-    "@ohamlab/dsh-client-ui-slots": "workspace:^",
-    "react": "^18.2.0"
+    "@ohamlab/dsh-client-ui-slots": "workspace:^"
   },
   "devDependencies": {
     "@ohamlab/dsh-client-runtime": "workspace:^",
