@@ -37,14 +37,19 @@
   "license": "MIT",
   "peerDependencies": {
     "@ohamlab/dsh-client-runtime": "workspace:^",
-    "@ohamlab/dsh-client-ui": "workspace:^",
+    "@ohamlab/dsh-client-ui-conversation": "workspace:^",
+    "@ohamlab/dsh-client-ui-slots": "workspace:^",
     "react": "^18.2.0"
   },
   "devDependencies": {
     "@ohamlab/dsh-client-runtime": "workspace:^",
-    "@ohamlab/dsh-client-ui": "workspace:^",
+    "@ohamlab/dsh-client-ui-conversation": "workspace:^",
     "@ohamlab/dsh-client-ui-slots": "workspace:^",
     "@types/react": "~18.3.1",
     "react": "^18.2.0"
-  }
+  },
+  "files": [
+    "lib/index.js",
+    "lib/types/**/*.d.ts"
+  ]
 }
