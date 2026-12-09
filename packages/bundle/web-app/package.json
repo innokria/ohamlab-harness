@@ -64,6 +64,7 @@
     "@ohamlab/dsh-client-ui-directory-picker-native": "workspace:^",
     "@ohamlab/dsh-client-ui-message-feedback": "workspace:^",
     "@ohamlab/dsh-client-ui-goal": "workspace:^",
+    "@ohamlab/dsh-client-ui-llm": "workspace:^",
     "@ohamlab/dsh-client-ui-layout": "workspace:^",
     "@ohamlab/dsh-client-ui-model-selection": "workspace:^",
     "@ohamlab/dsh-client-ui-settings-models": "workspace:^",
