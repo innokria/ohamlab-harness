@@ -1,4 +1,3 @@
-
 {
   "name": "@ohamlab/dsh-client-ui-llm",
   "description": "LLM request view tab for DSH harness conversation interface",
@@ -20,13 +19,19 @@
       "default": "./lib/index.js"
     },
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    }
   },
   "dsh": {
     "client": {
       "inject": [
+        "@ohamlab/dsh-client-locale",
         "@ohamlab/dsh-client-runtime",
-        "@ohamlab/dsh-client-ui-conversation"
+        "@ohamlab/dsh-client-ui-conversation",
+        "@ohamlab/dsh-client-ui-trajectory"
       ],
       "platform": "web"
     }
@@ -37,19 +42,26 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@ohamlab/dsh-client-runtime": "workspace:^",
-    "@ohamlab/dsh-client-ui-conversation": "workspace:^",
-    "@ohamlab/dsh-client-ui-slots": "workspace:^"
-  },
-  "devDependencies": {
+    "@ohamlab/cordis": "workspace:^",
+    "@ohamlab/dsh-client-locale": "workspace:^",
     "@ohamlab/dsh-client-runtime": "workspace:^",
     "@ohamlab/dsh-client-ui-conversation": "workspace:^",
     "@ohamlab/dsh-client-ui-slots": "workspace:^",
+    "@ohamlab/dsh-client-ui-trajectory": "workspace:^"
+  },
+  "devDependencies": {
+    "@ohamlab/cordis": "workspace:^",
+    "@ohamlab/dsh-client-locale": "workspace:^",
+    "@ohamlab/dsh-client-runtime": "workspace:^",
+    "@ohamlab/dsh-client-ui-conversation": "workspace:^",
+    "@ohamlab/dsh-client-ui-slots": "workspace:^",
+    "@ohamlab/dsh-client-ui-trajectory": "workspace:^",
     "@types/react": "~18.3.1",
     "react": "^18.2.0"
   },
   "files": [
     "lib/index.js",
+    "lib/client.js",
     "lib/types/**/*.d.ts"
   ]
 }

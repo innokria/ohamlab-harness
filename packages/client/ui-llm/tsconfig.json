@@ -1,4 +1,3 @@
-
 {
   "extends": "../../../tsconfig.base.client.json",
   "compilerOptions": {
@@ -19,16 +18,13 @@
       "path": "../ui-slots"
     },
     {
-      "path": "../ui-theme"
-    },
-    {
-      "path": "../ui-primitives"
-    },
-    {
       "path": "../runtime"
     },
     {
-      "path": "../../runtime-diagnostics/invariants"
+      "path": "../ui-conversation"
+    },
+    {
+      "path": "../ui-trajectory"
     }
   ]
 }

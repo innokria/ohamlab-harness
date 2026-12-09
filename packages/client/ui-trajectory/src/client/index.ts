@@ -63,3 +63,5 @@ export function apply(ctx: Context): void {
     },
   }, TrajectoryView))
 }
+
+export type { TrajectorySnapshot } from "./trajectory-contract.ts"
