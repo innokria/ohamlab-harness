@@ -1,4 +1,4 @@
-# OhamLab Harness Python installer (candidate 0.1.0b2)
+# OhamLab Harness Python installer (candidate 0.1.0b3)
 
 This lightweight Python package installs and launches the **Node.js** Harness from the tagged GitHub source releases. The Node application is **not** bundled into the wheel.
 
@@ -42,4 +42,4 @@ python -m twine check dist/*
 python -m twine upload dist/*
 ```
 
-This candidate was not tested against live GitHub releases or PyPI in the creation environment. Confirm the two tags, CLI arguments, build output and branding plugin behavior before publishing. PyPI version `0.1.0b2` is a proposed next version and cannot overwrite an existing release.
+This candidate was not tested against live GitHub releases or PyPI in the creation environment. Confirm the two tags, CLI arguments, build output and branding plugin behavior before publishing. PyPI version `0.1.0b3` is a proposed next version and cannot overwrite an existing release.
