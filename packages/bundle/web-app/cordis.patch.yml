@@ -293,6 +293,11 @@
 
     - id: ui-trajectory
       name: '@ohamlab/dsh-client-ui-trajectory'
+      
+    - id: ui-llm
+      name: '@ohamlab/dsh-client-ui-llm'     
+      
+   
 
 # ── the agent plane moves behind agent presets ─────────────────────────────
 #

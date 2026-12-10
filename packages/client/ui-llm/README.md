@@ -1,0 +1,5 @@
+# OhamLab LLM request inspector
+
+The LLM tab follows Trajectory and consumes its existing request inspection snapshot. Trajectory must remain enabled. No new host telemetry or external requests are introduced. The inspector displays recorded request configuration, system prompt, tool schemas, token usage, status, retries, timing, output blocks and compaction output. Missing values are shown as unavailable; historical totals cover loaded pages only. It does not capture exact provider HTTP payloads or unrecorded internals. Prompt and output data can be sensitive.
+
+The web-app package and Cordis patch already enable this plugin. The root TypeScript client build and lockfile now include it. From the repository root run `corepack pnpm install --frozen-lockfile`, then the normal repository build (see root package scripts). Open a session, send a message, and select LLM. Check streaming, completion, retry, history pagination, and session switching. Build and browser validation remain required: the editing environment could not download pnpm.

@@ -222,6 +222,7 @@
       "@ohamlab/dsh-client-ui-plan": ["./packages/client/ui-plan/src"],
       "@ohamlab/dsh-client-ui-user-questions": ["./packages/client/ui-user-questions/src"],
       "@ohamlab/dsh-client-ui-trajectory": ["./packages/client/ui-trajectory/src"],
+      "@ohamlab/dsh-client-ui-llm": ["./packages/client/ui-llm/src"],
       "@ohamlab/dsh-client-ui-workspace": ["./packages/client/ui-workspace/src"],
       "@ohamlab/dsh-client-ui-theme": ["./packages/client/ui-theme/src"],
       "@ohamlab/dsh-client-ui-settings": ["./packages/client/ui-settings/src"],
