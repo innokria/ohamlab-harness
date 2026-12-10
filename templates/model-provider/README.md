@@ -1,0 +1,4 @@
+# Add a model
+Open Settings → Models → Add custom provider / free model. Choose OpenRouter Free or Ollama Local, or enter a custom endpoint. For OpenRouter obtain your own key; no shared key is bundled. Ollama must be running locally and the selected model installed. The Ollama preset uses a non-secret placeholder key because OpenAI-compatible clients may require one. Fetch available models checks endpoint discovery, not chat or tool execution. Save, then select the model in the composer and send a test message.
+
+The settings.yaml example uses the actual llm-pi-ai profile schema. Merge it into your existing settings rather than replacing the file. Set the credential through Settings, not YAML. For non-compatible APIs see packages/llm/llm-pi-ai and packages/llm/llm-deepseek for native adapter contracts. Existing credentials storage is reused; Electron Keychain migration is not implemented.

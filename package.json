@@ -17,6 +17,8 @@
     "website"
   ],
   "scripts": {
+    "desktop": "node desktop/scripts/run.mjs",
+    "desktop:package": "node desktop/scripts/run.mjs --package",
     "build": "tsx scripts/build.ts",
     "build:official": "tsx scripts/build.ts --profile official",
     "build:lib": "npm run build:lib:host && npm run build:lib:client",

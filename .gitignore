@@ -16,3 +16,15 @@ __pycache__
 **/*.egg-info/
 **/__pycache__/
 *.pyc
+/desktop/node_modules/
+/desktop/runtime/
+/desktop/dist/
+
+# Generated build files
+**/node_modules/
+**/lib/
+**/dist/
+**/*.tsbuildinfo
+.DS_Store
+.env
+.env.local

@@ -78,6 +78,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   // Captured at mount, like the editor's: the write must be judged against the
   // section this card was drafted over, not whatever it grew into meanwhile.
   const [openedAt] = useState(() => props.revision)
+  const [preset, setPreset] = useState('')
   const [route, setRoute] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [baseURL, setBaseURL] = useState('')
@@ -109,7 +110,8 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const keyValue = keyDraft.trim()
   const ready = route.length > 0 && !routeInvalid && !routeTaken
     && baseURL.length > 0 && models.length > 0 && modelFailure === undefined
-    && keyFailure === undefined
+    && keyFailure === undefined && protocols.includes(protocol)
+    && (preset !== 'free' || keyValue.length > 0)
   // The one blocked gate worth a line under the form. A satisfied card says
   // nothing at all rather than printing an empty paragraph.
   const hint = failure !== undefined || ready
@@ -191,6 +193,27 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
     <div className={styles['editor']}>
       <div className={styles['editorHeader']}>
         <span className={styles['editorTitle']}>{t('customTitle')}</span>
+      </div>
+      <div className={styles['field']}>
+        <label className={styles['fieldLabel']} htmlFor="ohamlab-preset">{t('presetLabel')}</label>
+        <select id="ohamlab-preset" className={styles['input']} value={preset} disabled={profileDisabled} onChange={event => {
+          const choice = event.target.value
+          setPreset(choice)
+          setKeyDraft('')
+          if (choice === 'free') {
+            setRoute('ohamlab-openrouter-free'); setDisplayName('OpenRouter Free'); setBaseURL('https://openrouter.ai/api/v1'); setProtocol('openai-completions'); setModels([{ id: 'openrouter/free' }])
+          } else if (choice === 'local') {
+            setRoute('ohamlab-ollama'); setDisplayName('Ollama Local'); setBaseURL('http://127.0.0.1:11434/v1'); setProtocol('openai-completions'); setModels([{ id: 'qwen3:4b' }]); setKeyDraft('ollama')
+          } else {
+            setRoute(''); setDisplayName(''); setBaseURL(''); setProtocol(protocols[0] ?? ''); setModels([])
+          }
+        }}>
+          <option value="">{t('presetCustom')}</option>
+          <option value="free" disabled={!protocols.includes('openai-completions')}>OpenRouter Free</option>
+          <option value="local" disabled={!protocols.includes('openai-completions')}>Ollama Local</option>
+        </select>
+        {preset === 'free' ? <p className={styles['advancedHint']}><a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">{t('presetFreeHelp')}</a></p> : null}
+        {preset === 'local' ? <p className={styles['advancedHint']}><a href="https://ollama.com/download" target="_blank" rel="noreferrer">{t('presetLocalHelp')}</a> — <code>ollama pull qwen3:4b</code></p> : null}
       </div>
       <div className={styles['field']}>
         <span className={styles['fieldLabel']}>{t('customRoute')}</span>
