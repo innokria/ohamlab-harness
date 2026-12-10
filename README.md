@@ -581,3 +581,4 @@ OhamLab integrations and upstream Harness components may have their own licensin
 **Python package:** [ohamlab-harness on PyPI](https://pypi.org/project/ohamlab-harness/)
 
 **OhamLab:** [ohamlab.com](https://ohamlab.com)
+- Built on top of DeepSeekHarness , All credits goes to the DSH Team
