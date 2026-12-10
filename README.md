@@ -1,583 +1,225 @@
+## DESKTOP HARNESS
+<img width="1400" height="905" alt="image" src="https://github.com/user-attachments/assets/f43f9470-205d-41e2-9832-d380743e2ed7" />
 
-
-## CLI PYPY
-```
-pip install ohamlab-harness==0.1.0b1
-```
-
-## ui with Voice Box
-
-<img width="2875" height="1419" alt="image" src="https://github.com/user-attachments/assets/37b2820a-cb23-4015-ad44-c93bea201036" />
-
-## UI With Ox Alpha
-<img width="1408" height="658" alt="image" src="https://github.com/user-attachments/assets/7460b85f-da82-4703-8005-ea2b609a80cc" />
-
-
-
-<img width="2349" height="1410" alt="image" src="https://github.com/user-attachments/assets/4f699c11-33cb-4ab0-9548-3b2db811463d" />
-
-
-
-```
-<img width="1184" height="566" alt="image" src="https://github.com/user-attachments/assets/adbc4646-d929-4d16-bb64-25f872ac84a8" />
-
-
-````
-## Mermaid
-```
-flowchart LR
-    subgraph DSH["DSH (Ohamlab Harness)"]
-        HOST[Host Aggregate]
-        CLIENT[Client Aggregate]
-        WEB[Web App]
-    end
-
-    subgraph ohamlab["ohamlab Ecosystem"]
-        AGENT_AGENT["ohamlab-agent (PyPI: v0.1.2)"]
-        AGENT_LAB["ohamlab-agent-lab (PyPI: v7.0.0)"]
-        SKILLS["Skills Package"]
-        PLUGINS["Plugins (harness-brand)"]
-    end
-
-    subgraph MCP["MCP Layer (Model-Context-Protocol)"]
-        MCP_CLIENT["mcp-client Plugin"]
-        MCP_TOOLS["Registered Tools"]
-    end
-
-    %% Fixed labeled arrows (lines 35-50)
-    DSH -->|Consumes MCP tools| MCP
-    ohamlab -->|Provides MCP tools| MCP
-    AGENT_AGENT -->|Web search, extraction| MCP_CLIENT
-    AGENT_LAB -->|Agent runtime, storage| MCP_CLIENT
-    SKILLS -->|Tool implementations| MCP_CLIENT
-    PLUGINS -->|Branding/customization| HOST
-
-    %% Web search fallback chain (lines 43-45)
-    WEB -->|User queries| web_search["web_search MCP Tool"]
-    web_search -->|Remote: DeepSeek| Remote["DeepSeek MCP Server"]
-    web_search -->|Local fallback: ohamlab search| Local["ohamlab search (PyPI)"]
-
-    %% Agent lifecycle (lines 48-50)
-    HOST -->|Remote contributions, types| AGENT_LAB
-    AGENT_LAB -->|agent IDs, task results| CLIENT
-    CLIENT -->|Agent UI, task submission| WEB
-```
-<img width="1184" height="566" alt="image" src="https://github.com/user-attachments/assets/4c30e800-2a25-4457-9ca8-0afec6723d08" />
-
-```
-<img width="1184" height="566" alt="image" src="https://github.com/user-attachments/assets/134aa9da-30fa-4def-bc5e-c8e75151885c" />
-
-```
+<div align="center">
 
 # OhamLab Harness
 
-**A local-first AI development environment powered by DeepSeek Harness and OhamLab integrations.**
+**Your AI workspace. Your models. Your machine.**
 
-OhamLab Harness provides a Python-based installer and launcher for deploying the Harness application together with OhamLab Agent, OhamLab Search and OhamLab branding.
+A local-first AI harness for working with language models, agents, tools and skills — now with a native desktop application powered by Electron.
 
-Install the Python package, provision the application and launch the browser-based interface.
+![Desktop](https://img.shields.io/badge/Desktop-Electron-47848F?logo=electron&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-24_LTS-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Platform](https://img.shields.io/badge/Target-macOS%20%7C%20Windows-555555)
+![Status](https://img.shields.io/badge/Status-Development-orange)
 
-```bash
-pip install ohamlab-harness
-```
+[Website](https://www.ohamlab.com) · [Source](https://github.com/innokria/ohamlab-harness/tree/feature-desktop-app) · [Releases](https://github.com/innokria/ohamlab-harness/releases) · [Issues](https://github.com/innokria/ohamlab-harness/issues)
+
+</div>
 
 ---
 
-## What is included?
+## Overview
 
-| Component | Description |
-|---|---|
-| DeepSeek Harness | Core AI harness application and browser UI |
-| OhamLab Agent | Agent execution and agent-lab integration |
-| OhamLab Search | OhamLab search integration |
-| OhamLab Branding | OhamLab web interface branding plugin |
-| Python CLI | Installation, status and startup commands |
+OhamLab Harness brings a configurable AI runtime and a web-based workspace together in a desktop application. Connect your preferred model provider, run models locally with Ollama, or use a compatible hosted endpoint. Inspect model interactions through the LLM and Trajectory views as you develop and troubleshoot agent workflows.
 
-The project brings these components together through a single installation workflow while keeping the Harness application and OhamLab integrations separately maintained.
+The project builds on DeepSeek Harness and extends it with OhamLab branding, integrations and desktop tooling.
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| Desktop workspace | Electron shell with a locally launched Harness backend |
+| Model management | Configure providers, model IDs and credentials from Settings |
+| Free model preset | OpenRouter Free with your own API key |
+| Local inference | Ollama preset for running models on your machine |
+| Custom endpoints | Connect compatible model APIs without changing application code |
+| LLM debugging | Inspect model interactions alongside the Trajectory view |
+| Skills and tools | Harness skill discovery and MCP-based tool integrations |
+| Persistent workspace | Desktop data stored separately from application files |
+
+## Screenshots
+
+The following screenshots show existing Harness interfaces; they are not screenshots of the new desktop installer.
+
+<details>
+<summary>View Harness UI and voice integration previews</summary>
+
+<img alt="Harness interface with voice controls" src="https://github.com/user-attachments/assets/37b2820a-cb23-4015-ad44-c93bea201036" />
+
+<img alt="Harness model workspace" src="https://github.com/user-attachments/assets/7460b85f-da82-4703-8005-ea2b609a80cc" />
+
+</details>
+
+## Quick start
+
+> Desktop packaging is under development. Signed public installers are not yet confirmed available. Use the source launcher below to try the development build.
+
+### Requirements
+
+- Node.js 24 LTS (recommended)
+- Git and npm
+- Internet access for the initial dependency installation
+- macOS or Windows development environment
+
+```bash
+git clone --branch feature-desktop-app https://github.com/innokria/ohamlab-harness.git
+cd ohamlab-harness
+```
+
+### macOS
+
+```bash
+bash ./ohamlab-desktop.command
+```
+
+### Windows
+
+From Command Prompt:
+
+```bat
+ohamlab-desktop.cmd
+```
+
+The launcher installs workspace dependencies using pnpm 11.7.0, builds Harness, installs Electron dependencies and starts the desktop application. The initial launch can take several minutes.
+
+To close the app, quit the desktop window or press `Ctrl+C` in the launching terminal.
+
+## Connect your first model
+
+Open **Settings → Models → Add custom provider / free model**. Choose a preset or enter your own endpoint, save the provider, then select the model in the chat composer and send a test message.
+
+### OpenRouter Free
+
+Create an API key at [OpenRouter](https://openrouter.ai/keys).
+
+| Setting | Value |
+| --- | --- |
+| Provider ID | `ohamlab-openrouter-free` |
+| API protocol | `openai-completions` |
+| Base URL | `https://openrouter.ai/api/v1` |
+| Model ID | `openrouter/free` |
+| API key | Your OpenRouter key |
+
+Free model availability, rate limits and terms are controlled by OpenRouter. No shared API key or automatically activated hosted model is bundled.
+
+### Ollama — local inference
+
+Install [Ollama](https://ollama.com/download), then download a model:
+
+```bash
+ollama pull qwen3:4b
+```
+
+Ensure Ollama is running and choose the **Ollama Local** preset.
+
+| Setting | Value |
+| --- | --- |
+| Provider ID | `ohamlab-ollama` |
+| API protocol | `openai-completions` |
+| Base URL | `http://127.0.0.1:11434/v1` |
+| Model ID | `qwen3:4b` |
+| API key | `ollama` (non-secret placeholder) |
+
+### Bring your own model
+
+Choose the custom provider option and enter a unique provider ID, display name, supported API protocol, base URL, model ID and credentials if required. Multiple models can be registered under one provider.
+
+See [model configuration examples](templates/model-provider/) for the `llm-pi-ai` settings schema. Merge examples into existing settings rather than replacing the entire profile. Store credentials through Settings, not in committed YAML files.
 
 ## Architecture
 
-The deployment is designed around three responsibilities.
-
-```text
-                 OhamLab Harness
-                        |
-          +-------------+-------------+
-          |             |             |
-       Python         start.sh       Docker
-       Installer      Runtime        Hosting
-          |             |             |
-          |             |             |
-       Harness       Installation    Node.js
-       Agent         Checks          Python
-       Search        Plugin Repair   pnpm
-       Branding      Service Start   Nginx
-                     Monitoring
+```mermaid
+flowchart TD
+    A[Electron desktop shell] --> B[Local Harness web backend]
+    B --> C[Workspace and model settings]
+    B --> D[Agent runtime and tools]
+    B --> E[LLM and Trajectory views]
+    C --> F[Model provider adapters]
+    F --> G[OpenRouter]
+    F --> H[Ollama]
+    F --> I[Custom compatible APIs]
+    D --> J[MCP and skills]
+    B --> K[Persistent desktop data]
 ```
 
-### Python installer
+The desktop shell launches a Node.js backend on a dynamically assigned loopback port. Electron uses context isolation and disables renderer Node integration. The desktop launcher sets `DSH_TELEMETRY_DISABLED=1`; this is not a guarantee that external providers or tools make no network requests. Hosted inference sends requests to the selected provider.
 
-The Python package is responsible for provisioning the application and integrations:
+## Build desktop installers
 
-- Clone and install the selected Harness release.
-- Retrieve the OhamLab integration source.
-- Install OhamLab Agent and its dependencies.
-- Install OhamLab Search and gateway dependencies.
-- Install and activate the OhamLab branding plugin.
-- Build the Harness application.
+Run on the target operating system:
 
-### Runtime startup script
-
-For container deployments, `deploy/huggingface/start.sh` manages runtime operations:
-
-- Check whether installation has already completed.
-- Run the installer when required.
-- Repair optional plugin configuration.
-- Start the Harness web application.
-- Start Nginx as the public-facing reverse proxy.
-- Monitor the running services.
-
-### Docker
-
-The Docker image provides the runtime environment:
-
-- Node.js 22
-- Python and virtual environment
-- pnpm
-- Git and system dependencies
-- Nginx
-- Container process management
-
-Docker does not independently install Agent, Search or Branding. Those responsibilities belong to the Python installer.
-
----
-
-## Requirements
-
-For a native installation:
-
-- Python 3.9+
-- Node.js 22+
-- Git
-- pnpm 11.7.0 or compatible
-- Internet access for initial installation
-
-Enable pnpm through Corepack:
+**macOS**
 
 ```bash
-corepack enable
-corepack prepare pnpm@11.7.0 --activate
+bash ./ohamlab-desktop.command --package
 ```
 
-For Docker deployments, the required runtime dependencies are installed by the image.
+**Windows (Command Prompt)**
 
----
-
-## Installation
-
-Install the package:
-
-```bash
-python -m pip install ohamlab-harness
+```bat
+ohamlab-desktop.cmd --package
 ```
 
-Check the installed version:
+Build output is written to `desktop/dist/`. Electron Builder targets DMG and ZIP on macOS and a one-click NSIS installer on Windows. Packaging includes a Node runtime and deployed Harness backend.
 
-```bash
-ohamlab-harness --version
-```
-
-Install Harness and OhamLab integrations:
-
-```bash
-ohamlab-harness install
-```
-
-The installer provisions the Harness application and its OhamLab integrations.
-
-### Installation options
-
-The installer supports the following options:
-
-| Option | Description |
-|---|---|
-| `--home` | Custom Harness installation directory |
-| `--repo` | Git repository URL |
-| `--harness-tag` | Harness release tag |
-| `--integration-tag` | OhamLab integration release tag |
-| `--force` | Reinstall an existing Harness installation |
-
-Example using explicit release tags:
-
-```bash
-ohamlab-harness install \
-  --harness-tag 1.0 \
-  --integration-tag 2.0
-```
-
-Example using a custom installation directory:
-
-```bash
-ohamlab-harness install \
-  --home /opt/ohamlab-harness
-```
-
-**Release reproducibility:** Release tags provide a convenient version selection. For strict reproducibility, pin the source revisions to immutable Git commits in the deployment configuration.
-
----
-
-## Running Harness
-
-Check installation status:
-
-```bash
-ohamlab-harness status
-```
-
-Start the browser application:
-
-```bash
-ohamlab-harness start
-```
-
-The default runtime configuration is:
-
-| Setting | Default |
-|---|---|
-| Harness home | `~/.ohamlab-harness` |
-| DSH home | `~/.ohamlab-harness/data` |
-| Host | `127.0.0.1` |
-| Port | `3080` |
-
-### Environment variables
-
-The launcher supports environment-based configuration.
-
-| Variable | Purpose |
-|---|---|
-| `OHAMLAB_HARNESS_HOME` | Harness installation directory |
-| `DSH_HOME` | Harness data and profile directory |
-| `DSH_HOST` | Local bind address |
-| `DSH_PORT` | Harness web server port |
-| `DSH_TRUSTED_HOST` | Optional trusted host setting |
-| `OHAMLAB_HARNESS_TAG` | Default Harness release tag |
-| `OHAMLAB_INTEGRATION_TAG` | Default integration release tag |
-
-Example:
-
-```bash
-export OHAMLAB_HARNESS_HOME="$HOME/ohamlab"
-export DSH_HOME="$HOME/ohamlab-data"
-export DSH_HOST="127.0.0.1"
-export DSH_PORT="3080"
-
-ohamlab-harness install
-ohamlab-harness start
-```
-
----
-
-## Hugging Face Docker deployment
-
-The repository includes a Docker deployment under:
-
-```text
-deploy/huggingface/
-```
-
-The deployment uses:
-
-- Node.js 22 as the base runtime.
-- A dedicated Python virtual environment.
-- pnpm for Harness installation and builds.
-- The OhamLab Python installer for application provisioning.
-- The repository startup script for runtime management.
-- Nginx as the external HTTP reverse proxy.
-
-### Deployment architecture
-
-```text
-Hugging Face Docker Space
-          |
-          v
-      Nginx :7860
-          |
-          v
-   Harness :3080
-          |
-          v
-      DSH_HOME
-      /data/dsh
-          |
-     +----+-----+
-     |    |     |
-  Profiles Plugins Sessions
-```
-
-### Persistent data
-
-The Harness data directory is separated from the application installation:
-
-```text
-/app/
-  ohamlab-harness/
-    app/
-    plugins/
-
-/data/
-  dsh/
-    profiles/
-    plugins/
-    sessions/
-    cache/
-    logs/
-```
-
-Mount persistent storage at `/data/dsh` when the hosting platform supports it. This preserves profiles, sessions and plugin configuration across container restarts.
-
-### Build and startup
-
-The Docker image installs system dependencies and the Python package during image construction.
-
-At runtime:
-
-1. `start.sh` checks the installation state.
-2. The Python installer provisions Harness and integrations if needed.
-3. The startup script performs runtime plugin checks and repairs.
-4. Harness starts on the internal port.
-5. Nginx exposes the service on port `7860`.
-
----
-
-## Project structure
-
-```text
-ohamlab-deepseek-harness/
-│
-├── packages/
-│   └── python/
-│       ├── pyproject.toml
-│       └── src/
-│           └── ohamlab_harness/
-│               ├── __init__.py
-│               ├── cli.py
-│               ├── installer.py
-│               └── runtime.py
-│
-├── deploy/
-│   └── huggingface/
-│       ├── Dockerfile
-│       ├── start.sh
-│       └── nginx.conf
-│
-├── vendor/
-│   └── ohamlab/
-│       ├── plugins/
-│       ├── skills/
-│       └── gateway/
-│
-├── docs/
-│   ├── architecture.md
-│   └── development.md
-│
-├── tests/
-│
-├── AGENTS.md
-└── README.md
-```
-
----
+The [desktop build workflow](.github/workflows/desktop-release.yml) supports manual runs and `desktop-v*` tags. It targets Apple Silicon, Intel macOS and Windows runners and uploads build artifacts to GitHub Actions. Publishing those artifacts as public GitHub Release assets is a separate step.
 
 ## Development
 
-Start with the project documentation:
-
-- [Development guide](docs/development.md)
-- [Architecture documentation](docs/architecture.md)
-- [Agent instructions](AGENTS.md)
-
-### Set up a development environment
-
-Clone the repository:
-
 ```bash
-git clone https://github.com/innokria/ohamlab-harness.git
-
-cd ohamlab-deepseek-harness
+npm install -g pnpm@11.7.0
+pnpm install --frozen-lockfile
+pnpm run build
 ```
 
-Install the Python package in editable mode:
+| Path | Purpose |
+| --- | --- |
+| `desktop/` | Electron shell, packaging and runtime preparation |
+| `apps/web/` | Harness web application |
+| `apps/cli/` | Harness CLI entry point |
+| `packages/client/ui-settings-models/` | Model provider management |
+| `packages/client/ui-llm/` | LLM debug interface |
+| `templates/model-provider/` | Provider configuration examples |
+| `vendor/ohamlab/` | OhamLab integrations and skills |
+| `.github/workflows/desktop-release.yml` | Desktop build automation |
 
-```bash
-python -m pip install -e packages/python
-```
+### Troubleshooting
 
-Install development tools:
-
-```bash
-python -m pip install pytest build twine
-```
-
-Run tests:
-
-```bash
-python -m pytest tests -q
-```
-
-Build the Python distribution:
-
-```bash
-python -m build packages/python
-```
-
-Validate the distribution:
-
-```bash
-python -m twine check packages/python/dist/*
-```
-
-Test the CLI:
-
-```bash
-ohamlab-harness --version
-ohamlab-harness status
-```
-
-For a full installation test, use a clean environment with Node.js, pnpm and Git available.
-
----
-
-## PyPI packaging and publishing
-
-The Python package is located at:
-
-```text
-packages/python/
-```
-
-Package metadata and versioning are defined in:
-
-```text
-packages/python/pyproject.toml
-```
-
-Build distributions:
-
-```bash
-python -m build packages/python
-```
-
-Validate:
-
-```bash
-python -m twine check packages/python/dist/*
-```
-
-The repository release workflow is:
-
-```text
-.github/workflows/release.yml
-```
-
-The PyPI publishing workflow uses GitHub Actions and should be configured with PyPI Trusted Publishing.
-
-Before publishing a release:
-
-- Run Python tests.
-- Validate the wheel and source distribution.
-- Test installation on a clean machine.
-- Verify Harness installation and browser startup.
-- Verify Agent and Search integration.
-- Verify branding plugin activation.
-- Test Docker deployment and container restarts.
-- Confirm upstream redistribution and licensing permissions.
-
-Do not treat passing Python unit tests alone as proof of a working deployment.
-
----
-
-## Security
-
-OhamLab Harness is designed for local-first deployment.
-
-For local installations, keep the service bound to `127.0.0.1` unless remote access is intentionally configured.
-
-For hosted deployments:
-
-- Use an appropriate authentication and access-control layer.
-- Avoid exposing internal service ports directly.
-- Keep persistent data directories protected.
-- Do not commit API keys, credentials or private deployment configuration.
-- Review plugin permissions before enabling third-party integrations.
-
----
+- **pnpm not found:** install pnpm 11.7.0 and ensure the Node/npm binary directory is in your PATH.
+- **macOS Node version mismatch:** for Homebrew Node 24, try `export PATH="/opt/homebrew/opt/node@24/bin:$PATH"` on Apple Silicon.
+- **Model does not respond:** check the endpoint, model ID, credentials and provider availability. For Ollama, verify the local service is running.
+- **Startup failure:** inspect `desktop.log` inside the `harness` subdirectory of Electron's application user-data directory.
+- **Git hook failure:** resolve missing configuration or vendor files and run validation before releasing. Bypassing a hook does not establish build correctness.
 
 ## Roadmap
 
-The project is intended to evolve into a more complete local-first AI development environment.
+- [x] Electron desktop launcher and OhamLab branding
+- [x] LLM debug view and provider configuration presets
+- [x] Desktop packaging configuration and CI artifact workflow
+- [ ] Complete macOS and Windows installer validation
+- [ ] Signed and notarized macOS releases and Windows signing
+- [ ] Public download page and automated GitHub Release publishing
+- [ ] First-launch model onboarding and connection testing
+- [ ] OS-native credential vault integration and automatic updates
 
-Potential future areas include:
+## Contributing
 
-- Improved offline and local LLM integration.
-- More complete MCP integration and tool discovery.
-- Agent-assisted software development workflows.
-- Automated development and testing workflows.
-- CI/CD integration.
-- Agent-based system monitoring.
-- Enterprise deployment and management.
+Open an issue to report a bug or propose an improvement. Submit focused pull requests, include reproduction steps or tests where applicable, and keep generated files and API credentials out of commits.
 
-These are roadmap directions, not claims that every capability is currently implemented.
+## Acknowledgements and licensing
 
----
-## BOT  ROADMAP
-```
-              Telegram User
-                    |
-                    v
-              Telegram Bot
-                    |
-                    v
-                 ask_ai()
-                    |
-                    v
-             System Instructions
-                    |
-                    v
-               OpenRouter API
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-       LLM Model          Tool Calls
-          |                   |
-          |          +--------+---------+
-          |          |        |         |
-          |          v        v         v
-          |        Search   Python   Memory
-          |          |        |         |
-          |          v        v         v
-          |        Web      Execute   JSON Files
-          |                            |
-          +-------------+--------------+
-                        |
-                        v
-                  Final Answer
-                        |
-              Self-Correction Check
-                        |
-                        v
-                  Telegram Reply
-```
-## License
-
-See the repository license file for applicable licensing terms.
-
-OhamLab integrations and upstream Harness components may have their own licensing and redistribution requirements. Review the relevant upstream licenses before redistributing bundled components.
+Built on DeepSeek Harness, with OhamLab extensions and open-source components including Electron and the Node.js ecosystem. Refer to the repository's license files and third-party notices for applicable terms. The desktop extension does not change upstream licensing obligations.
 
 ---
 
-**Repository:** [innokria/ohamlab-deepseek-harness](https://github.com/innokria/ohamlab-harness)
+<div align="center">
 
-**Python package:** [ohamlab-harness on PyPI](https://pypi.org/project/ohamlab-harness/)
+**OhamLab — build with the models you choose.**
 
-**OhamLab:** [ohamlab.com](https://ohamlab.com)
+[ohamlab.com](https://www.ohamlab.com)
+
+</div>
+
