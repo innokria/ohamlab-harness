@@ -1,6 +1,9 @@
 ## DESKTOP HARNESS
 <img width="1400" height="905" alt="image" src="https://github.com/user-attachments/assets/f43f9470-205d-41e2-9832-d380743e2ed7" />
 
+## Native Audio Support
+<img width="1389" height="894" alt="image" src="https://github.com/user-attachments/assets/fbce89c9-5da8-4d50-88f6-d32a8dda49c3" />
+
 <div align="center">
 
 # OhamLab Harness
