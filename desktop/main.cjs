@@ -15,7 +15,7 @@ async function boot() {
   const runtime = path.join(process.resourcesPath,'runtime');
   const node = app.isPackaged ? path.join(runtime,process.platform==='win32'?'node.exe':'node') : process.env.OHAMLAB_NODE;
   if (!node) throw Error('Start using the repository desktop launcher.');
-  const entry = app.isPackaged ? path.join(runtime,'app','node_modules','@ohamlab','dsh','lib','bin.js') : path.join(root,'apps','cli','src','bin.ts');
+  const entry = app.isPackaged ? path.join(runtime,'app','lib','bin.js') : path.join(root,'apps','cli','src','bin.ts');
   const args = [...(app.isPackaged?[]:['--import','tsx/esm']),entry,'web','--host','127.0.0.1','--port','0','--no-open'];
   const env = {...process.env,DSH_HOME:home,DSH_TELEMETRY_DISABLED:'1',DSH_BUNDLED_SKILL_DIR:app.isPackaged?path.join(runtime,'skills'):path.join(root,'vendor','ohamlab','skills')};
   delete env.NODE_OPTIONS; delete env.ELECTRON_RUN_AS_NODE;
