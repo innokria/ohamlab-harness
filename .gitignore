@@ -28,3 +28,6 @@ __pycache__
 .DS_Store
 .env
 .env.local
+
+# Desktop temporary backups
+*.audio-backup
