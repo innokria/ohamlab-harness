@@ -222,7 +222,7 @@ Built on DeepSeek Harness, with OhamLab extensions and open-source components in
 
 **OhamLab — build with the models you choose.**
 
-[ohamlab.com](https://www.ohamlab.com)
+**OhamLab:** [ohamlab.com](https://ohamlab.com)
 - Built on top of DeepSeekHarness , All credits goes to the DSH Team
 
 </div>
