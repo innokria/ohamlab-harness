@@ -1,0 +1,35 @@
+appId: com.ohamlab.harness
+productName: OhamLab
+asar: true
+npmRebuild: false
+
+directories:
+  buildResources: build
+
+files:
+  - main.cjs
+  - voice-setup.cjs
+  - package.json
+
+extraResources:
+  - from: runtime
+    to: runtime
+    filter:
+      - "**/*"
+
+mac:
+  icon: build/icon.png
+  target: [dmg, zip]
+  category: public.app-category.developer-tools
+  extendInfo:
+    NSMicrophoneUsageDescription: "OhamLab uses your microphone for voice conversations and speech recognition."
+
+win:
+  icon: build/icon.png
+  target: [nsis]
+
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  runAfterFinish: true

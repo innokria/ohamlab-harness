@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "environment": {
+    "DSH_CLIENT_COMMIT_HASH": "881304d"
+  },
+  "artifacts": {
+    "fileCount": 202,
+    "sha256": "f0c0531e98e1463b8c320df555effcf8baa65a18ab86e14dcc50653934124b61"
+  }
+}

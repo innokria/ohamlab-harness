@@ -1,0 +1,1 @@
+{"name":"ohamlab-desktop","version":"0.1.1","private":true,"main":"main.cjs","scripts":{"start":"electron .","dist":"electron-builder --publish never"},"devDependencies":{"electron":"39.2.7","electron-builder":"26.0.12"}}

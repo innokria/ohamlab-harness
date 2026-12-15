@@ -1,0 +1,11 @@
+llm-pi-ai:
+  providers:
+    my-gateway:
+      displayName: My Gateway
+      api: openai-completions
+      baseURL: https://gateway.example/v1
+      apiKeyEnv: MY_GATEWAY_API_KEY
+      models:
+        - id: my-model
+          contextWindow: 32768
+          maxTokens: 4096

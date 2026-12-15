@@ -1,0 +1,9 @@
+# OhamLab Desktop (experimental)
+
+Install Node.js 24 LTS first. From the extracted repository on macOS run `bash ./ohamlab-desktop.command` (or double-click the executable command file). Windows: `ohamlab-desktop.cmd`. First run downloads dependencies and builds the existing host and client. Subsequent runs also rebuild. No Docker. Use the model configuration in the existing UI; no model weights or credentials are bundled.
+
+To build an unsigned installer on the target OS: `bash ./ohamlab-desktop.command --package` or `ohamlab-desktop.cmd --package`. Output: `desktop/dist/`. The package step uses pnpm legacy production deploy and copies the host Node executable; native dependencies and deploy closure must be validated on each target. Use an official Node distribution. GitHub Actions builds downloadable workflow artifacts, not public releases. Signing, notarization, automatic updates, custom icons, tray, VoiceStudio Python and external CLI tools are not implemented. Microphone permission is denied by default. Existing Hugging Face scripts are untouched.
+
+The desktop process uses a random loopback port, waits for the existing web readiness line, and stops the child on quit. Data is isolated in Electron userData/harness; logs are in desktop.log there. The source launcher uses the existing checkout, while packaged mode uses the deployed CLI. Bundled skills use vendor/ohamlab/skills. Never expose the backend to a network. Existing local profile settings are not automatically migrated.
+
+Validation: syntax checks only in the preparation environment; actual Electron launch and installer builds require target OS testing. If startup fails, inspect desktop.log and the terminal output. macOS may require Xcode command line tools for native dependencies; Windows may require Visual Studio Build Tools and PowerShell for relevant tools.
